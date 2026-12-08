@@ -1,9 +1,9 @@
 <?php
-$dbHost = getenv('DB_HOST') ?: ($_ENV['DB_HOST'] ?? $_SERVER['DB_HOST'] ?? 'localhost');
-$dbPort = getenv('DB_PORT') ?: ($_ENV['DB_PORT'] ?? $_SERVER['DB_PORT'] ?? '3306');
-$dbName = getenv('DB_NAME') ?: ($_ENV['DB_NAME'] ?? $_SERVER['DB_NAME'] ?? 'spk_wisata_saw');
-$dbUser = getenv('DB_USER') ?: ($_ENV['DB_USER'] ?? $_SERVER['DB_USER'] ?? 'root');
-$dbPass = getenv('DB_PASS') ?: ($_ENV['DB_PASS'] ?? $_SERVER['DB_PASS'] ?? '');
+$dbHost = getenv('DB_HOST') ?: ($_ENV['DB_HOST'] ?? null) ?: ($_SERVER['DB_HOST'] ?? null) ?: 'localhost';
+$dbPort = getenv('DB_PORT') ?: ($_ENV['DB_PORT'] ?? null) ?: ($_SERVER['DB_PORT'] ?? null) ?: '3306';
+$dbName = getenv('DB_NAME') ?: ($_ENV['DB_NAME'] ?? null) ?: ($_SERVER['DB_NAME'] ?? null) ?: 'spk_wisata_saw';
+$dbUser = getenv('DB_USER') ?: ($_ENV['DB_USER'] ?? null) ?: ($_SERVER['DB_USER'] ?? null) ?: 'root';
+$dbPass = getenv('DB_PASS') ?: ($_ENV['DB_PASS'] ?? null) ?: ($_SERVER['DB_PASS'] ?? null) ?: '';
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -19,7 +19,8 @@ function db(): PDO {
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         ];
         if ($dbHost !== 'localhost' && $dbHost !== '127.0.0.1') {
-            $options[PDO::MYSQL_ATTR_SSL_CA] = '/etc/ssl/certs/ca-certificates.crt';
+            $sslAttr = defined('Pdo\Mysql::ATTR_SSL_CA') ? Pdo\Mysql::ATTR_SSL_CA : PDO::MYSQL_ATTR_SSL_CA;
+            $options[$sslAttr] = '/etc/ssl/certs/ca-certificates.crt';
         }
         $pdo = new PDO($dsn, $dbUser, $dbPass, $options);
     }
