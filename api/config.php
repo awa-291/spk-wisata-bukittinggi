@@ -36,12 +36,6 @@ function redirect(string $url): void {
     exit;
 }
 
-function cek_login_admin(): void {
-    if (empty($_SESSION['admin_logged_in']) && empty($_SESSION['id_pengelola'])) {
-        redirect('login.php');
-    }
-}
-
 define('APP_SECRET', getenv('APP_SECRET') ?: 'spk_bukittinggi_2026_secret_key');
 
 function set_admin_auth(string $nama = 'Pengelola'): void {
