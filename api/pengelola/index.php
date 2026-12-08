@@ -1,16 +1,15 @@
 <?php
-session_start();
 require_once __DIR__ . '/../config.php';
 
 // Keluar (Logout)
 if (isset($_GET['logout'])) {
-    session_destroy();
+    clear_admin_auth();
     header('Location: login.php');
     exit;
 }
 
 // Proteksi halaman pengelola
-if (empty($_SESSION['admin_logged_in'])) {
+if (!is_admin_logged_in()) {
     header('Location: login.php');
     exit;
 }
@@ -1178,4 +1177,4 @@ if (strcasecmp($sapaan_pengelola, 'admin') === 0 || strcasecmp($sapaan_pengelola
     </div>
 
 </body>
-</html>
+</html>masuk sini

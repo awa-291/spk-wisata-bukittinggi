@@ -1,8 +1,7 @@
 <?php
-session_start();
 require_once __DIR__ . '/../config.php';
 
-if (!empty($_SESSION['admin_logged_in'])) {
+if (is_admin_logged_in()) {
     header('Location: index.php');
     exit;
 }
@@ -18,32 +17,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'Username dan kata sandi wajib diisi.';
     } else {
         $login_ok = false;
+        $admin_nama = 'Pengelola';
 
-        // Cek ke tabel admin jika ada di database
-        try {
-            $stmt = $pdo->prepare("SELECT * FROM admin WHERE username = ? LIMIT 1");
-            $stmt->execute([$username]);
-            $adm = $stmt->fetch();
+        // Cek ke tabel pengelola atau admin di database
+        foreach (['pengelola', 'admin'] as $tbl) {
+            try {
+                $stmt = $pdo->prepare("SELECT * FROM {$tbl} WHERE username = ? LIMIT 1");
+                $stmt->execute([$username]);
+                $adm = $stmt->fetch();
 
-            if ($adm) {
-                $db_pass = (string)($adm['password'] ?? '');
-                if ($password === $db_pass || password_verify($password, $db_pass) || md5($password) === $db_pass) {
-                    $login_ok = true;
-                    $_SESSION['admin_nama'] = $adm['nama'] ?? 'Pengelola';
+                if ($adm) {
+                    $db_pass = (string)($adm['password'] ?? '');
+                    if ($password === $db_pass || password_verify($password, $db_pass) || md5($password) === $db_pass) {
+                        $login_ok = true;
+                        $admin_nama = $adm['nama'] ?? 'Pengelola';
+                        break;
+                    }
                 }
+            } catch (Throwable $e) {
+                // Lanjut ke tabel berikutnya jika tidak ada
             }
-        } catch (Throwable $e) {
-            // Abaikan jika tabel admin belum dibuat
         }
 
         // Fallback akun default
         if (!$login_ok && ($username === 'admin' || $username === 'pengelola') && $password === 'admin123') {
             $login_ok = true;
-            $_SESSION['admin_nama'] = 'Pengelola';
+            $admin_nama = 'Pengelola';
         }
 
         if ($login_ok) {
-            $_SESSION['admin_logged_in'] = true;
+            set_admin_auth($admin_nama);
             header('Location: index.php');
             exit;
         } else {

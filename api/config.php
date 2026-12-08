@@ -41,3 +41,46 @@ function cek_login_admin(): void {
         redirect('login.php');
     }
 }
+
+define('APP_SECRET', getenv('APP_SECRET') ?: 'spk_bukittinggi_2026_secret_key');
+
+function set_admin_auth(string $nama = 'Pengelola'): void {
+    $payload = base64_encode(json_encode(['nama' => $nama, 'exp' => time() + 86400]));
+    $sig = hash_hmac('sha256', $payload, APP_SECRET);
+    $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+    setcookie('spk_admin_auth', $payload . '.' . $sig, [
+        'expires'  => time() + 86400,
+        'path'     => '/',
+        'secure'   => $isHttps,
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
+    $_SESSION['admin_logged_in'] = true;
+    $_SESSION['admin_nama'] = $nama;
+}
+
+function is_admin_logged_in(): bool {
+    if (!empty($_SESSION['admin_logged_in'])) return true;
+    $cookie = $_COOKIE['spk_admin_auth'] ?? '';
+    if (!str_contains($cookie, '.')) return false;
+    [$payload, $sig] = explode('.', $cookie, 2);
+    if (!hash_equals(hash_hmac('sha256', $payload, APP_SECRET), $sig)) return false;
+    $data = json_decode(base64_decode($payload), true);
+    if (!is_array($data) || ($data['exp'] ?? 0) < time()) return false;
+    $_SESSION['admin_logged_in'] = true;
+    $_SESSION['admin_nama'] = $data['nama'] ?? 'Pengelola';
+    return true;
+}
+
+function clear_admin_auth(): void {
+    setcookie('spk_admin_auth', '', ['expires' => time() - 3600, 'path' => '/']);
+    $_SESSION = [];
+    if (session_status() === PHP_SESSION_ACTIVE) session_destroy();
+}
+
+function cek_login_admin(): void {
+    if (!is_admin_logged_in()) {
+        redirect('login.php');
+    }
+}
