@@ -1,5 +1,4 @@
 <?php
-require_once '../config.php';
-session_unset();
+require_once __DIR__ . '/config.php';
 session_destroy();
 redirect('login.php');

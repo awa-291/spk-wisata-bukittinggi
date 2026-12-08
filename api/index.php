@@ -2,7 +2,8 @@
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
-require_once 'config.php';
+require_once __DIR__ . '/config.php';
+
 $pdo = db();
 $destinasi_list = $pdo->query("SELECT * FROM destinasi ORDER BY id_destinasi ASC LIMIT 3")->fetchAll();
 
